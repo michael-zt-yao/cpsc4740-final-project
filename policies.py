@@ -15,14 +15,53 @@ def random_bid(game, hand, trump, illegal_bid: int):
 # logical heuristic bid
 def logical_bid(game, hand, trump, illegal_bid):
 
-    # count number of trumps
-        # 1 trump above certain value = 1 bid
-        # value changes depending on number of cards in the trick
-            # (5 of trump suit is worth more on a hand of 1 card than it is on hand of 7)
+    trump_threshold = 0
+    high_card_threshold = 0
+    match len(hand):
+        case 1:
+            trump_threshold = 4
 
-    # count number of high cards
-        # 1 card above certain value = 1 bid
+            # if have lead, threshold is 8, else threshhold is 15 (no bid)
+        case 2:
+            trump_threshold = 5
+            high_card_threshold = 11
+        case 3:
+            trump_threshold = 5
+            high_card_threshold = 10
+        case 4:
+            trump_threshold = 6
+            high_card_threshold = 10
+        case 5:
+            trump_threshold = 7
+            high_card_threshold = 10
+        case 6:
+            trump_threshold = 7
+            high_card_threshold = 9
+        case 7:
+            trump_threshold = 8
+            high_card_threshold = 9
+        case 8:
+            trump_threshold = 9
+            high_card_threshold = 9
+        case 9:
+            trump_threshold = 9
+            high_card_threshold = 9
+        case _:
+            trump_threshold = 9
+            high_card_threshold = 8
 
+    # count trumps above threshold
+    trumps = [c for c in hand if c.same_suit(trump) and c.rank() >= trump_threshold]
+    high_cards = [c for c in hand if not c.same_suit(trump) and c.rank() >= trump_threshold]
+
+    bid = len(trumps) + len(high_cards)
+
+    if bid != illegal_bid:
+        return bid
+    elif bid == illegal_bid and illegal_bid == 0:
+        return bid + 1
+    else:
+        return bid - 1
 
 
 # --- play heuristics ---
