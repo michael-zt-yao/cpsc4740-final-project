@@ -1,7 +1,7 @@
 # needs a list of cards for hand
 class Player:
     def __init__(self, bidding, playing):
-        self.hand = None
+        self.hand = None # list of cards!
         self.bid_policy = bidding
         self.play_policy = playing
 
@@ -9,6 +9,10 @@ class Player:
         return self.bid_policy(game, self.hand, trump, illegal)   
 
     def play(self, game, trump, bid, played_cards):
-        return self.play_policy(game, self.hand, trump, bid, played_cards)   
+        # choose a card to play
+        played_card = self.play_policy(game, self.hand, trump, bid, played_cards)   
+        # play that card, i.e. remove it from the hand
+        self.hand.remove(played_card)
+        return played_card
 
     
