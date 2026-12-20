@@ -68,7 +68,7 @@ def logical_bid(game, hand, trump, illegal_bid):
 
 
 # --- play heuristics ---
-def random_play(game, hand, trump: Card, bid, played_cards):
+def random_play(game, hand, trump: Card, bid, tricks_taken, played_cards):
     if len(played_cards) > 0:
         cards_in_suit = [c for c in hand if c.same_suit(played_cards[0])]
 
@@ -77,8 +77,17 @@ def random_play(game, hand, trump: Card, bid, played_cards):
         
     return random.choice(hand)
 
-# def logical_play(game, hand, trump: Card, bid, played_cards):
+def logical_play(game, hand, trump: Card, bid, tricks_taken, played_cards):
 
+    if len(played_cards) == 0:
+        # leading
+    else:
+        follow_suit = [c for c in hand if c.match_suit(played_cards[0])]
+
+        if len(follow_suit) > 0:
+
+            if bid != tricks_taken:
+                if 
     # if tricks taken != tricks bid
         # try and take tricks
 
