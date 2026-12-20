@@ -9,7 +9,7 @@ import random
 from deck import Deck,Card
 
 class Game:
-    def __init__(self, players: list, scores: list = []):
+    def __init__(self, players: list):
         # initialize a deck attribute
         self.deck = self.create_deck()
         self.players = players
@@ -74,7 +74,9 @@ class Game:
 
         # loop to call play_round()
         for num_cards in rounds:
-            results.append(self.play_round(num_cards))
+            bids, trump = self.get_bids(num_cards)
+            result = self.play_phase(num_cards, bids, trump)
+            results.append(result)
             # after the round is done
             self.dealer = (1 + self.dealer) % self.n_players
 
@@ -87,8 +89,13 @@ class Game:
 
         return scores
 
-
-    def play_round(self, num_cards):
+    def get_bids(self, num_cards):
+        """deal hands to each player and ask them for bids
+        
+        returns:
+        - bids: dict {players in order of bid: bid}
+        - trump
+        """
 
         # for each player
         for player in self.players:
@@ -111,6 +118,12 @@ class Game:
         bids = {}
         for player in bidding_order:
             bids[player] = player.bid(self, trump, bids)
+
+        return (bids, trump)
+
+    def play_phase(self, num_cards, bids, trump):
+
+        bidding_order = list(bids.keys())
 
         # dictionary that records how many tricks each player takes that round
         player_tricks = dict.fromkeys(self.players, 0) 

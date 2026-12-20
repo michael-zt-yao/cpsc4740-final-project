@@ -8,7 +8,7 @@ class Player:
     def bid(self, game, trump, previous_bids):
         # ask how many players there are
         # looks at bids so far and decides whether it's the last 
-        return self.bid_policy(game, self.hand, trump, previous_bids)   
+        return self.bid_policy(game, self, trump, previous_bids)   
 
     def play(self, game, trump, bid, tricks_taken: int, played_cards):
         # choose a card to play

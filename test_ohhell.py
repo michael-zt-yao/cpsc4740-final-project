@@ -4,7 +4,7 @@ import math
 import itertools as it
 import statistics as stats
 
-from policies import random_bid, random_play, logical_bid, logical_play # add other polciies here
+from policies import random_bid, random_play, logical_bid, logical_play, flat_ucb_bid # add other polciies here
 from ohhell import Game
 from player import Player
 
@@ -17,7 +17,7 @@ if __name__ == "__main__":
 
 
     n_players = 3
-    players = [Player(logical_bid, logical_play), Player(random_bid, random_play), Player(random_bid, random_play)]
+    players = [Player(flat_ucb_bid, logical_play), Player(logical_bid, logical_play), Player(random_bid, logical_play)]
 
     game = Game(players)
 
