@@ -8,9 +8,9 @@ class Player:
     def bid(self, game, trump, illegal):
         return self.bid_policy(game, self.hand, trump, illegal)   
 
-    def play(self, game, trump, bid, played_cards):
+    def play(self, game, trump, bid, tricks_taken: int, played_cards):
         # choose a card to play
-        played_card = self.play_policy(game, self.hand, trump, bid, played_cards)   
+        played_card = self.play_policy(game, self.hand, trump, bid, tricks_taken, played_cards)   
         # play that card, i.e. remove it from the hand
         self.hand.remove(played_card)
         return played_card
