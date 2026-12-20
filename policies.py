@@ -4,19 +4,9 @@ from deck import Card, Deck
 # --- bid heuristics ---
 
 def random_bid(game, hand, trump, previous_bids):
-    n_cards = len(hand)
-    legal_bids = [b for b in range(n_cards + 1)]
+    legal_bids = [b for b in range(len(hand) + 1) if not game.illegal_bid(b, previous_bids, len(hand))]
 
-    bid = random.choice(legal_bids)
-
-    # legalise the bid
-    if game.illegal_bid(bid, previous_bids, len(hand)) and bid == 0:
-        bid += 1
-    elif game.illegal_bid(bid, previous_bids, len(hand)) and bid != 0:
-        bid -= 1
-
-    
-    return bid
+    return random.choice(legal_bids)
 
 
 # monte carlo bid
@@ -125,7 +115,7 @@ def logical_play(game, hand, trump: Card, bid, tricks_taken, played_cards):
             max_rank_played = max(played_suit, key=lambda card: card.rank()).rank()
 
             # if we can take the trick (no trumps played, we have a higher card)
-            if best_in_hand.rank() > max_rank_played and len(played_trumps) == 0:
+            if best_in_hand.rank() > max_rank_played and (played_cards[0].same_suit(trump) or len(played_trumps) == 0):
                 return best_in_hand #play max card
 
             else:
