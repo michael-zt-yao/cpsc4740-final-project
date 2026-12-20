@@ -6,14 +6,17 @@ from deck import Card, Deck
 def random_bid(game, hand, trump, illegal_bid: int):
     n_cards = len(hand)
     legal_bids = [b for b in range(n_cards + 1)]
-    legal_bids.remove(illegal_bid)
+
+    if illegal_bid >= 0:
+        legal_bids.remove(illegal_bid)
+        
     return random.choice(legal_bids)
 
 
 # monte carlo bid
 
 # logical heuristic bid
-# def logical_bid(game, hand, trump, illegal_bid):
+def logical_bid(game, hand, trump, illegal_bid):
 
     trump_threshold = 0
     high_card_threshold = 0

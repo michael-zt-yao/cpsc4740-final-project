@@ -37,7 +37,8 @@ class Game:
         return self.deck.deal(count)
 
     def illegal_bid(self, num_cards, bids_so_far):
-        """bids_so_far is a list of integers"""
+        """bids_so_far is a list of integers
+        will return a negative integar if the round is over-bid"""
         return num_cards - sum(bids_so_far)
 
     def reset_game(self):
@@ -94,7 +95,7 @@ class Game:
         player_order = []
         for i in range(self.n_players):
             player_idx = (i + 1 + self.dealer) % self.n_players
-            player_order.append(self.players[j])
+            player_order.append(self.players[i])
 
         # get each player's bid
         bids = []
@@ -104,9 +105,9 @@ class Game:
         player_tricks = dict.fromkeys(self.players, 0) 
 
         for i in range(num_cards): # i.e. for each trick
+            played_cards = []
             for j, player in enumerate(player_order):
                 # everyone play a card (return that card + remove from hand)
-                played_cards = []
                 played_cards.append(player.play(self, trump, bids[j], played_cards))
 
             # decide winner
@@ -124,7 +125,7 @@ class Game:
 
         return player_scores
 
-    def trick_winner(played_cards: list, trump: Card):
+    def trick_winner(self, played_cards: list, trump: Card):
         # highest  trump
         trumps = [c for c in played_cards if c.same_suit(trump)]
 
