@@ -36,10 +36,12 @@ class Game:
 
         return self.deck.deal(count)
 
-    def illegal_bid(self, num_cards, bids_so_far):
-        """bids_so_far is a list of integers
-        will return a negative integar if the round is over-bid"""
-        return num_cards - sum(bids_so_far)
+    def illegal_bid(self, bid, previous_bids):
+        """returns a boolean for whether the proposed bid is illegal. remember only the last player is forbidden
+        from bidding num_cards - sum of bids so far !!"""
+
+        # check if this player is the last
+        if len(previous_bids) = self.n_players - 1
 
     def reset_game(self):
         self.deck = self.create_deck()
