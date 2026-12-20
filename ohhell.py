@@ -98,24 +98,25 @@ class Game:
             bidding_order.append(self.players[player_idx])
 
         # get each player's bid
-        bids = []
+        bids = {}
         for player in bidding_order:
-            bids.append(player.bid(self, trump, self.illegal_bid(num_cards, bids)))
+            bids[player] = player.bid(self, trump, 
+                                      self.illegal_bid(num_cards, list(bids.values()))
+                                      )
 
         # dictionary that records how many tricks each player takes that round
         player_tricks = dict.fromkeys(self.players, 0) 
-
 
         # for the first trick, players play in the same order as they bid
         playing_order = bidding_order
 
         for i in range(num_cards): # i.e. for each trick
             played_cards = []
-            for j, player in enumerate(playing_order):
+            for player in playing_order:
                 # tell each player how many tricks they took
                 tricks_taken = player_tricks[player]
                 # everyone play a card 
-                played_cards.append(player.play(self, trump, bids[j], tricks_taken, played_cards))
+                played_cards.append(player.play(self, trump, bids[player], tricks_taken, played_cards))
 
             # decide winner
             winning_card = self.trick_winner(played_cards, trump)
@@ -124,7 +125,7 @@ class Game:
 
             # winner leads for next trick
             winner_idx = self.players.index(winner) # this is the index of the winner in [player1, p2, p3]
-            playing_indices = [(i + winner_idx) % self.n_players for i in range(self.n_players)] 
+            playing_indices = [(k + winner_idx) % self.n_players for k in range(self.n_players)] 
             playing_order = [self.players[player_idx] for player_idx in playing_indices]
             
         # score based on tricks taken and bids
@@ -134,10 +135,10 @@ class Game:
         # score the number of tricks
         # that is, make a list [p1 score, p2 score, p3 score] 
         # and compute scores based on whether you took as many tricks as you bid
-        for i, player in enumerate(bidding_order):
-            score = (player_tricks[player] + 10 if player_tricks[player] == bids[i]
+        for i, player in enumerate(self.players):
+            score = (player_tricks[player] + 10 if player_tricks[player] == bids[player]
                      else player_tricks[player])
-            player_scores[self.players.index(player)] = score
+            player_scores[i] = score
 
         return player_scores
 
