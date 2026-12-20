@@ -17,7 +17,7 @@ if __name__ == "__main__":
 
 
     n_players = 3
-    players = [Player(flat_ucb_bid, logical_play), Player(logical_bid, logical_play), Player(random_bid, logical_play)]
+    players = [Player(flat_ucb_bid, logical_play), Player(flat_ucb_bid, logical_play), Player(flat_ucb_bid, logical_play)]
 
     game = Game(players)
 

@@ -16,7 +16,7 @@ def random_bid(game, player, trump, previous_bids):
 
 
 # monte carlo bid
-def flat_ucb_bid(game, own_player, trump, previous_bids, time_limit = 0.01):
+def flat_ucb_bid(game, own_player, trump, previous_bids, time_limit = 0.001):
 
     start = time.monotonic()
     deadline = start + time_limit
@@ -28,9 +28,9 @@ def flat_ucb_bid(game, own_player, trump, previous_bids, time_limit = 0.01):
     # for each possible bid, start with [0 total reward, 0 visits]
     legal_bids = [bid for bid in range(num_cards + 1) 
                   if not game.illegal_bid(bid, previous_bids, num_cards)]
-    bid_stats = dict.fromkeys(legal_bids, [0, 0]) # [0 total reward, 0 visits]
+    bid_stats = {bid: [0, 0] for bid in legal_bids} # [0 total reward, 0 visits]
 
-    total_vists = 0
+    total_visits = 0
 
 
     # the actual game is passed in so we can check what bids are illegal
@@ -54,7 +54,7 @@ def flat_ucb_bid(game, own_player, trump, previous_bids, time_limit = 0.01):
 
     while time.monotonic() < deadline:
         # pick a bid to try
-        ucb_scores = dict.fromkeys(bid_stats.keys(), [ucb(stat, total_vists) for stat in bid_stats.values()])
+        ucb_scores = {bid: ucb(stat, total_visits) for bid, stat in bid_stats.items()}
         bid = max(ucb_scores.items(), key = lambda x: x[1])[0]
 
         # play out
@@ -67,7 +67,7 @@ def flat_ucb_bid(game, own_player, trump, previous_bids, time_limit = 0.01):
         total_visits += 1
 
     # return max average score
-    bid_av_score = dict.fromkeys(bid_stats.keys(), [stat[0] / stat[1] for stat in bid_stats.values()])
+    bid_av_score = {bid: stat[0] / stat[1] for bid, stat in bid_stats.items() if stat[1] > 0}
     best_bid = max(bid_av_score.items(), key = lambda x: x[1])[0]
     return best_bid
     
@@ -77,7 +77,7 @@ def ucb(stat, total_visits):
         return math.inf
     else:
         # scale rewards by dividing by 10, so that they're closer to the (0,1) range
-        return stat[0] / (stat[1] * 10) + math.sqrt(2 * math.log(total_visits / stat[1]))
+        return stat[0] / (stat[1] * 10) + math.sqrt(2 * math.log(total_visits) / stat[1])
 
 def playout(bid, sim_game, sim_players, other_players, own_player, game, hand, trump, previous_bids):
 
@@ -89,20 +89,21 @@ def playout(bid, sim_game, sim_players, other_players, own_player, game, hand, t
 
         # deal everyone else cards
         # take a full deck, remove our own hand and trump
+        sim_game.deck = sim_game.create_deck()
         sim_game.deck.remove(hand + [trump])        
         # deal yourself your own hand
-        sim_players[own_idx].hand = hand
+        sim_players[own_idx].hand = hand.copy()
         
         # and deal that out to each player
         for p in other_players:
             # deal them num_cards
             p.hand = sim_game.deal(num_cards)
 
-        bids = previous_bids
+        bids = {sim_players[game.players.index(player)]: previous_bid for player, previous_bid in previous_bids.items()}
         bids[sim_own_player] = bid
 
         # call logical players to bid if they are yet to bid
-        if len(previous_bids) < sim_game.n_players:
+        if len(bids) < sim_game.n_players:
             # figure out bidding order
 
             bidding_order = []
