@@ -112,8 +112,10 @@ class Game:
         for i in range(num_cards): # i.e. for each trick
             played_cards = []
             for j, player in enumerate(playing_order):
+                # tell each player how many tricks they took
+                tricks_taken = player_tricks[player]
                 # everyone play a card 
-                played_cards.append(player.play(self, trump, bids[j], played_cards))
+                played_cards.append(player.play(self, trump, bids[j], tricks_taken, played_cards))
 
             # decide winner
             winning_card = self.trick_winner(played_cards, trump)
