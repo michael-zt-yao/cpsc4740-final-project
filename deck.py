@@ -74,16 +74,6 @@ class Deck:
         del self._cards[-n:]
         return dealt
 
-
-    def peek(self, n):
-        """ Returns the next n cards from this deck without removing them.
-
-            n -- an integer between 0 and the size of this deck (inclusive)
-        """
-        dealt = self._cards[-n:]
-        dealt.reverse()
-        return dealt
-
             
     def remove(self, cards):
         """ Removes the given cards from this deck.  If there is a card

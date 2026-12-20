@@ -4,6 +4,7 @@
 import itertools as it
 import sys
 import copy
+import random
 
 from deck import Deck,Card
 
@@ -12,8 +13,8 @@ class Game:
         # initialize a deck attribute
         self.deck = self.create_deck()
         self.players = players
-        self.dealer = 0
-        self.scores = scores
+        self.n_players = len(players)
+        self.dealer = random.randint(0, self.n_players - 1)
 
     def all_ranks(self):
         return range(2, 14+1) # order cards 2, 3,..., J, Q, K, A, with A being 14
@@ -35,11 +36,15 @@ class Game:
 
         return self.deck.deal(count)
 
-    def legal_bids(self, num_cards, bids_so_far):
-        # bids so far is a list
-        # you can't bid num_cards - sum(bids_so_far)
+    def illegal_bid(self, num_cards, bids_so_far):
+        """bids_so_far is a list of integers"""
+        return num_cards - sum(bids_so_far)
 
-    def play(self, dealer = 0, bid_policies, play_policies, rounds = [4]):
+    def reset_game(self):
+        self.deck = self.create_deck()
+        self.dealer = random.randint(0, self.n_players - 1)
+
+    def play(self, rounds = [4]):
         """outer loop for the game, loops over play_round()
         
         args:
@@ -52,34 +57,82 @@ class Game:
                         
         """
 
+        self.reset_game()
+
         results = []
 
         # loop to call play_round()
         for num_cards in rounds:
             results.append(self.play_round(num_cards))
             # after the round is done
-            self.dealer += 1
+            self.dealer = (1 + self.dealer) % self.n_players
+
+        scores = []
+        for i in range(self.n_players):
+            score = 0    
+            for result in results:
+                score += result[i]
+            scores.append(score)
+
+        return scores
 
 
     def play_round(self, num_cards):
 
         # for each player
+        for player in self.players:
             # deal them num_cards
+            player.hand = self.deal(num_cards)
         
         # get trump suit (deal one card and look at suit)
+        trump = self.deal(1)[0]
 
         # after everyone has been dealt cards, reset deck
+        self.deck = self.create_deck()
+
+        # order the players going around the table, to the left of the dealer
+        player_order = []
+        for i in range(self.n_players):
+            player_idx = (i + 1 + self.dealer) % self.n_players
+            player_order.append(self.players[j])
 
         # get each player's bid
+        bids = []
+        for player in player_order:
+            bids.append(player.bid(self, trump, self.illegal_bid(num_cards, bids)))
 
-        # for i in range(num_cards): # i.e. for each trick
-            # for players going from left of dealer? (i hate modular arithmetic)
+        player_tricks = dict.fromkeys(self.players, 0) 
 
+        for i in range(num_cards): # i.e. for each trick
+            for j, player in enumerate(player_order):
                 # everyone play a card (return that card + remove from hand)
+                played_cards = []
+                played_cards.append(player.play(self, trump, bids[j], played_cards))
 
-            # decide winner 
+            # decide winner
+            winning_card = self.trick_winner(played_cards, trump)
+            winner = player_order[winning_card]
+
+            player_tricks[winner] += 1
             
         # score based on tricks taken and bids
+        player_scores = [0] * self.n_players
+        for i, player in enumerate(player_order):
+            score = (player_tricks[player] + 10 if player_tricks[player] == bids[i]
+                     else player_tricks[player])
+            player_scores[self.players.index(player)] = score
 
+        return player_scores
 
-        # return scores (list parralel to player order)
+    def trick_winner(played_cards: list, trump: Card):
+        # highest  trump
+        trumps = [c for c in played_cards if c.same_suit(trump)]
+
+        if len(trumps) > 0:
+            return played_cards.index(max(trumps, key = lambda c: c.rank()))
+        
+        # highest card of suit led
+        led_suit = [c for c in played_cards if c.same_suit(played_cards[0])]
+        return played_cards.index(max(led_suit, key = lambda c: c.rank()))
+
+        

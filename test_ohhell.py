@@ -3,34 +3,41 @@ import time
 import math
 import itertools as it
 
-'''
-from policy import CompositePolicy, RandomThrower, RandomPegger, GreedyThrower, GreedyPegger
-from cribbage import Game, evaluate_policies
-from my_policy import MyPolicy
+
+from policies import random_bid, random_play # add other polciies here
+from ohhell import Game
+from player import Player
 
 if __name__ == "__main__":
-    games = 2
-    run_time = 0
     if len(sys.argv) > 1:
         if sys.argv[1] == "--time":
-            run_time = int(sys.argv[2]);
-            games = 1000
-        else:
-            games = int(sys.argv[1])
-    
-    game = Game()
-    benchmark = CompositePolicy(game, GreedyThrower(game), GreedyPegger(game))
-    submission = MyPolicy(game)
+            time_limit = int(sys.argv[2])
+    else:
+        raise RuntimeError("USAGE: ./TestOhHell --time 10") # for 10s 
+
+    players = [Player(random_bid, random_play) for _ in range(3)]
+
+    game = Game(players)
+
+
     total_games = 0
 
-    match_values = list(it.chain(range(1, 4), range(-3, 0)))
-    results = {value: 0 for value in match_values}
-    start_time = time.time()
-    while total_games == 0 or time.time() - start_time < run_time:
-        batch_results = evaluate_policies(game, submission, benchmark, games)
-        total_games += games
-        for v in batch_results[3]:
-            results[v] += batch_results[3][v]
+    start = time.monotonic()
+    deadline = start + time_limit
+
+    while time.monotonic() < deadline:
+        
+
+
+    # match_values = list(it.chain(range(1, 4), range(-3, 0)))
+
+    # results = {value: 0 for value in match_values}
+    # start_time = time.time()
+    # while total_games == 0 or time.time() - start_time < run_time:
+    #     batch_results = evaluate_policies(game, submission, benchmark, games)
+    #     total_games += games
+    #     for v in batch_results[3]:
+    #         results[v] += batch_results[3][v]
 
     sum_squares = sum(results[v] * v * v for v in match_values)
     sum_values = sum(results[v] * v for v in match_values)
@@ -43,3 +50,5 @@ if __name__ == "__main__":
     print(f"{batch_results[1]}-{batch_results[2]} {results} ({batch_results[4]} hands/game)")
 '''
 # fix this for our stuff
+
+
