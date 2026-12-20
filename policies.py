@@ -52,7 +52,7 @@ def logical_bid(game, hand, trump, illegal_bid):
 
     # count trumps above threshold
     trumps = [c for c in hand if c.same_suit(trump) and c.rank() >= trump_threshold]
-    high_cards = [c for c in hand if not c.same_suit(trump) and c.rank() >= trump_threshold]
+    high_cards = [c for c in hand if not c.same_suit(trump) and c.rank() >= high_card_threshold]
 
     bid = len(trumps) + len(high_cards)
 
