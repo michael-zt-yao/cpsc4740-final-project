@@ -4,7 +4,7 @@ import math
 import itertools as it
 import statistics as stats
 
-from policies import random_bid, random_play # add other polciies here
+from policies import random_bid, random_play, logical_bid # add other polciies here
 from ohhell import Game
 from player import Player
 
@@ -17,7 +17,7 @@ if __name__ == "__main__":
 
 
     n_players = 3
-    players = [Player(random_bid, random_play) for _ in range(n_players)]
+    players = [Player(logical_bid, random_play), Player(random_bid, random_play), Player(random_bid, random_play)]
 
     game = Game(players)
 
@@ -53,7 +53,7 @@ if __name__ == "__main__":
     var_scores = [stats.variance(scores_per_player[i], mean_scores[i]) for i in range(n_players)]
     stdev_scores = [stats.stdev(scores_per_player[i], mean_scores[i]) for i in range(n_players)]
 
-    conf_int_scores = [(mean_scores[i] - 1.96 * stdev_scores[i], mean_scores[i] + 1.96 * stdev_scores[i]) 
+    conf_int_scores = [(mean_scores[i] - 1.96 * stdev_scores[i] / math.sqrt(n), mean_scores[i] + 1.96 * stdev_scores[i] / math.sqrt(n)) 
                        for i in range(n_players)] 
 
     # WIN RATE
@@ -74,7 +74,7 @@ if __name__ == "__main__":
     var_winrate = [stats.variance(wins_per_player[i], winrate[i]) for i in range(n_players)]
     stdev_winrate = [stats.stdev(wins_per_player[i], winrate[i]) for i in range(n_players)]
 
-    conf_int_winrate = [(winrate[i] - 1.96 * stdev_winrate[i], winrate[i] + 1.96 * stdev_winrate[i]) 
+    conf_int_winrate = [(winrate[i] - 1.96 * stdev_winrate[i] / math.sqrt(n), winrate[i] + 1.96 * stdev_winrate[i] / math.sqrt(n)) 
                        for i in range(n_players)] 
 
 
