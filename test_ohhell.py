@@ -53,6 +53,9 @@ if __name__ == "__main__":
     var_scores = [stats.variance(scores_per_player[i], mean_scores[i]) for i in range(n_players)]
     stdev_scores = [stats.stdev(scores_per_player[i], mean_scores[i]) for i in range(n_players)]
 
+    conf_int_scores = [(mean_scores[i] - 1.96 * stdev_scores[i], mean_scores[i] + 1.96 * stdev_scores[i]) 
+                       for i in range(n_players)] 
+
     # WIN RATE
 
     # ties for first are allowed! in that case both players get a 1 
@@ -71,6 +74,10 @@ if __name__ == "__main__":
     var_winrate = [stats.variance(wins_per_player[i], winrate[i]) for i in range(n_players)]
     stdev_winrate = [stats.stdev(wins_per_player[i], winrate[i]) for i in range(n_players)]
 
+    conf_int_winrate = [(winrate[i] - 1.96 * stdev_winrate[i], winrate[i] + 1.96 * stdev_winrate[i]) 
+                       for i in range(n_players)] 
+
+
     # ---------- PRINT RESULTS ----------
 
     # TO DO: NEED TO KEEP TRACK OF WHO IS WHO? I.E. WHICH PLAYER PLAYS WHICH POLICY?
@@ -79,15 +86,12 @@ if __name__ == "__main__":
 
     print("AVG SCORES: ", mean_scores)
 
-    # TO DO: NOT CORRECT PYTHON
-
-    # print("CONFIDENCE BAND FOR SCORE: ", mean_scores +/- 2 * stdev_scores) 
+    print("CONFIDENCE BAND FOR SCORE: ", conf_int_scores) 
 
 
     print("WIN RATES: ", winrate)
 
-    # TO DO: NOT CORRECT PYTHON:
-    # print("CONFIDENCE BAND FOR WIN RATE: ", win_rate +/- 2 * stdev_winrate) 
+    print("CONFIDENCE BAND FOR WIN RATE: ", conf_int_winrate) 
 
 
 

@@ -13,7 +13,7 @@ def random_bid(game, hand, trump, illegal_bid: int):
 # monte carlo bid
 
 # logical heuristic bid
-def logical_bid(game, hand, trump, illegal_bid):
+# def logical_bid(game, hand, trump, illegal_bid):
 
     trump_threshold = 0
     high_card_threshold = 0
@@ -74,7 +74,7 @@ def random_play(game, hand, trump: Card, bid, played_cards):
         
     return random.choice(hand)
 
-def logical_play(game, hand, trump: Card, bid, played_cards):
+# def logical_play(game, hand, trump: Card, bid, played_cards):
 
     # if tricks taken != tricks bid
         # try and take tricks
