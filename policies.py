@@ -109,15 +109,15 @@ def logical_play(game, hand, trump: Card, bid, tricks_taken, played_cards):
         if bid != tricks_taken:
 
             # can we take the trick?
-            max_follow = max(follow_suit, key=lambda card: card.rank)
+            max_follow = max(follow_suit, key=lambda card: card.rank())
             if max_follow > max(played_cards, key=lambda card: card.rank()):
                 return max_follow #play max card
             else:
-                return min(follow_suit, key=lambda card: card.rank) # dump lowest card
+                return min(follow_suit, key=lambda card: card.rank()) # dump lowest card
 
         # if we dont want the trick
         else:
-            return min(follow_suit, key=lambda card: card.rank) # dump lowest card
+            return min(follow_suit, key=lambda card: card.rank()) # dump lowest card
 
     #if we dont have to follow suit
     else:
