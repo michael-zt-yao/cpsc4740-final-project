@@ -10,6 +10,8 @@ def random_bid(game, hand, trump, previous_bids):
 
 
 # monte carlo bid
+def monte_carlo_bid(game, hand, trump, previous_bids):
+    
 
 # logical heuristic bid
 def logical_bid(game, hand, trump, previous_bids):
