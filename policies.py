@@ -91,8 +91,13 @@ def logical_play(game, hand, trump: Card, bid, tricks_taken, played_cards):
 
     # are we leading?
     if len(played_cards) == 0:
-        # leading
 
+        # do we want the trick?
+        if bid != tricks_taken:
+            return max(hand, key=lambda card: card.rank())
+        else:
+            non_trumps = [c for c in hand if not c.same_suit(trump)]
+            return min(non_trumps, key=lambda card: card.rank())
 
     # if not leading
     follow_suit = [c for c in hand if c.same_suit(played_cards[0])]
