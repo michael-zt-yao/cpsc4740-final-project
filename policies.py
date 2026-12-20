@@ -10,10 +10,10 @@ def random_bid(game, hand, trump, previous_bids):
     bid = random.choice(legal_bids)
 
     # legalise the bid
-    if game.illegal_bid(bid, previous_bids) and bid == 0:
-        return bid + 1
-    elif game.illegal_bid(bid, previous_bids) and bid != 0:
-        return bid - 1
+    if game.illegal_bid(bid, previous_bids, len(hand)) and bid == 0:
+        bid += 1
+    elif game.illegal_bid(bid, previous_bids, len(hand)) and bid != 0:
+        bid -= 1
 
     
     return bid
@@ -22,7 +22,7 @@ def random_bid(game, hand, trump, previous_bids):
 # monte carlo bid
 
 # logical heuristic bid
-def logical_bid(game, hand, trump, previous_bids, illegal_bid):
+def logical_bid(game, hand, trump, previous_bids):
 
     trump_threshold = 0
     high_card_threshold = 0
@@ -69,10 +69,10 @@ def logical_bid(game, hand, trump, previous_bids, illegal_bid):
     bid = len(trumps) + len(high_cards)
 
     # legalise the bid
-    if game.illegal_bid(bid, previous_bids) and bid == 0:
-        return bid + 1
-    elif game.illegal_bid(bid, previous_bids) and bid != 0:
-        return bid - 1
+    if game.illegal_bid(bid, previous_bids, len(hand)) and bid == 0:
+        bid += 1
+    elif game.illegal_bid(bid, previous_bids, len(hand)) and bid != 0:
+        bid -= 1
 
     return bid
 
