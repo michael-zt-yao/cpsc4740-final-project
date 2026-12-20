@@ -16,7 +16,7 @@ def random_bid(game, hand, trump, illegal_bid: int):
 # monte carlo bid
 
 # logical heuristic bid
-def logical_bid(game, hand, trump, illegal_bid):
+def logical_bid(game, hand, trump, previous_bids, illegal_bid):
 
     trump_threshold = 0
     high_card_threshold = 0
@@ -24,7 +24,10 @@ def logical_bid(game, hand, trump, illegal_bid):
         case 1:
             trump_threshold = 4
 
-            # if have lead, threshold is 8, else threshhold is 15 (no bid)
+            if len(previous_bids) == 0:
+                high_card_threshold = 8
+            else:
+                high_card_threshold = 15
         case 2:
             trump_threshold = 5
             high_card_threshold = 11
@@ -79,15 +82,49 @@ def random_play(game, hand, trump: Card, bid, tricks_taken, played_cards):
 
 def logical_play(game, hand, trump: Card, bid, tricks_taken, played_cards):
 
+    # are we leading?
     if len(played_cards) == 0:
         # leading
+    # if not leading
     else:
-        follow_suit = [c for c in hand if c.match_suit(played_cards[0])]
+        follow_suit = [c for c in hand if c.same_suit(played_cards[0])]
 
+        # do we have to follow suit?
         if len(follow_suit) > 0:
 
+            # do we want the trick?
             if bid != tricks_taken:
-                if 
+
+                # can we take the trick?
+                max_follow = max(follow_suit, key=lambda card: card.rank)
+                if max_follow > max(played_cards, key=lambda card: card.rank()):
+                    return max_follow #play max card
+                else:
+                    return min(follow_suit, key=lambda card: card.rank) # dump lowest card
+
+            # if we dont want the trick
+            else:
+                return min(follow_suit, key=lambda card: card.rank) # dump lowest card
+
+        #if we dont have to follow suit
+        else:
+
+            # do we want it?
+            if bid != tricks_taken:
+
+                # can we take it?
+                trumps = [c for c in hand if c.same_suit(trump)]
+                max_trump = max(trumps, key=lambda card: card.rank())
+                played_trumps = [c for c in played_cards if c.same_suit(trump)]
+                if max_trump > max(played_trumps, key=lambda card: card.rank()):
+                    return max_trump # play the highest trump
+                else:
+                    return min(hand, key=lambda card: card.rank()) #dump lowest card
+
+            # if we don't want the trick
+            else:
+                dump_cards = [c for c in hand if not c.match_]
+                    
     # if tricks taken != tricks bid
         # try and take tricks
 
