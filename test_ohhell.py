@@ -2,7 +2,7 @@ import sys
 import time
 import math
 import itertools as it
-
+import statistics as stats
 
 from policies import random_bid, random_play # add other polciies here
 from ohhell import Game
@@ -15,40 +15,79 @@ if __name__ == "__main__":
     else:
         raise RuntimeError("USAGE: ./TestOhHell --time 10") # for 10s 
 
-    players = [Player(random_bid, random_play) for _ in range(3)]
+
+    n_players = 3
+    players = [Player(random_bid, random_play) for _ in range(n_players)]
 
     game = Game(players)
 
 
-    total_games = 0
-
     start = time.monotonic()
     deadline = start + time_limit
 
+
+    scores = [] # a list of lists, where each list is [total p1 score for one game, p2 score, p3 score]
+
+    # traditionally Oh Hell is played with [10, 9, ... , 2, 1, 2, ..., 9, 10] cards dealt each round
+    rounds = [7, 6, 5, 6, 7] # a shortened version
+
+    n = 0 # total number of games
+
     while time.monotonic() < deadline:
-        
+
+        # PLAY GAMES
+
+        game_score = game.play(rounds = rounds)
+        scores.append(game_score)
+        n += 1
+
+    # ---------- CALCULATE RESULTS ----------
+
+    # SCORE
+
+    scores_per_player = [[]] * n_players
+    for i in range(n_players):
+        scores_per_player[i] = [game_score[i] for game_score in scores]
+
+    mean_scores = [sum(scores_per_player[i]) / n for i in range(n_players)]
+    var_scores = [stats.variance(scores_per_player[i], mean_scores[i]) for i in range(n_players)]
+    stdev_scores = [stats.stdev(scores_per_player[i], mean_scores[i]) for i in range(n_players)]
+
+    # WIN RATE
+
+    # ties for first are allowed! in that case both players get a 1 
+
+    wins = [] # wins is a list of lists, where each list looks like [1, 0, 0] (representing, for example, a p1 win)
+    for game_score in scores:
+        max_score = max(game_score)
+        win = [1 if s == max_score else 0 for s in game_score]
+        wins.append(win)
+
+    wins_per_player = [[]] * n_players
+    for i in range(n_players):
+        wins_per_player[i] = [game_winner[i] for game_winner in wins]
+
+    winrate = [sum(wins_per_player[i]) / n for i in range(n_players)]
+    var_winrate = [stats.variance(wins_per_player[i], winrate[i]) for i in range(n_players)]
+    stdev_winrate = [stats.stdev(wins_per_player[i], winrate[i]) for i in range(n_players)]
+
+    # ---------- PRINT RESULTS ----------
+
+    # TO DO: NEED TO KEEP TRACK OF WHO IS WHO? I.E. WHICH PLAYER PLAYS WHICH POLICY?
+
+    print("NUMBER OF GAMES PLAYED: ", n)
+
+    print("AVG SCORES: ", mean_scores)
+
+    # TO DO: NOT CORRECT PYTHON
+
+    # print("CONFIDENCE BAND FOR SCORE: ", mean_scores +/- 2 * stdev_scores) 
 
 
-    # match_values = list(it.chain(range(1, 4), range(-3, 0)))
+    print("WIN RATES: ", winrate)
 
-    # results = {value: 0 for value in match_values}
-    # start_time = time.time()
-    # while total_games == 0 or time.time() - start_time < run_time:
-    #     batch_results = evaluate_policies(game, submission, benchmark, games)
-    #     total_games += games
-    #     for v in batch_results[3]:
-    #         results[v] += batch_results[3][v]
+    # TO DO: NOT CORRECT PYTHON:
+    # print("CONFIDENCE BAND FOR WIN RATE: ", win_rate +/- 2 * stdev_winrate) 
 
-    sum_squares = sum(results[v] * v * v for v in match_values)
-    sum_values = sum(results[v] * v for v in match_values)
-    mean = sum_values / total_games
-    variance = sum_squares / total_games - math.pow(sum_values / total_games, 2)
-    stddev = math.sqrt(variance)
-    
-    print("NET:", mean)
-    print("CONF:", mean - 2 * (stddev / math.sqrt(total_games)))
-    print(f"{batch_results[1]}-{batch_results[2]} {results} ({batch_results[4]} hands/game)")
-'''
-# fix this for our stuff
 
 
