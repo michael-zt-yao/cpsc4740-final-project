@@ -36,12 +36,20 @@ class Game:
 
         return self.deck.deal(count)
 
-    def illegal_bid(self, bid, previous_bids):
+    def illegal_bid(self, bid, previous_bids, num_cards):
         """returns a boolean for whether the proposed bid is illegal. remember only the last player is forbidden
-        from bidding num_cards - sum of bids so far !!"""
+        from bidding num_cards - sum of bids so far !!
+        
+        - previous_bids is a dictionary of {player: bid}"""
 
         # check if this player is the last
-        if len(previous_bids) = self.n_players - 1
+        if len(previous_bids) == self.n_players - 1:
+            is_illegal = (bid == 
+                          num_cards - sum(list(previous_bids.values()))
+                          )
+            return is_illegal
+        else:
+            return False
 
     def reset_game(self):
         self.deck = self.create_deck()
@@ -102,9 +110,7 @@ class Game:
         # get each player's bid
         bids = {}
         for player in bidding_order:
-            bids[player] = player.bid(self, trump, 
-                                      self.illegal_bid(num_cards, list(bids.values()))
-                                      )
+            bids[player] = player.bid(self, trump, bids)
 
         # dictionary that records how many tricks each player takes that round
         player_tricks = dict.fromkeys(self.players, 0) 
