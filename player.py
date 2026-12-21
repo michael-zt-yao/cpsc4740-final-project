@@ -1,6 +1,7 @@
 # needs a list of cards for hand
 class Player:
     def __init__(self, bidding, playing):
+        """takes in a bidding and a playing policy. makes a Player object with a hand attribute"""
         self.hand = None # list of cards!
         self.bid_policy = bidding
         self.play_policy = playing

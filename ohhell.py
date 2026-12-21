@@ -1,6 +1,3 @@
-# =========== ACTUAL OH HELL IMPLEMENTATION ===========
-
-
 import itertools as it
 import sys
 import copy
@@ -10,11 +7,11 @@ from deck import Deck,Card
 
 class Game:
     def __init__(self, players: list):
-        # initialize a deck attribute
-        self.deck = self.create_deck()
-        self.players = players
+        """creates an instance of Game. takes in a list of Player objects"""
+        self.deck = self.create_deck() # create a fresh deck
+        self.players = players # list of Player objects
         self.n_players = len(players)
-        self.dealer = random.randint(0, self.n_players - 1)
+        self.dealer = random.randint(0, self.n_players - 1) # randomly initialize the dealer
 
     def all_ranks(self):
         return range(2, 14+1) # order cards 2, 3,..., J, Q, K, A, with A being 14
@@ -37,10 +34,16 @@ class Game:
         return self.deck.deal(count)
 
     def illegal_bid(self, bid, previous_bids, num_cards):
-        """returns a boolean for whether the proposed bid is illegal. remember only the last player is forbidden
-        from bidding num_cards - sum of bids so far !!
+        """returns a boolean for whether the proposed bid is illegal. 
+        remember only the last player is forbidden from bidding num_cards - (sum of bids so far) 
+
+        args:
+        - bid: an integer proposed bid
+        - previous_bids: a dict of {player: bid}
+        - num_cards: number of total tricks / cards per hand this round
         
-        - previous_bids is a dictionary of {player: bid}"""
+        returns:
+        - a boolean for whether bid is illegal"""
 
         # check if this player is the last
         if len(previous_bids) == self.n_players - 1:
@@ -52,34 +55,41 @@ class Game:
             return False
 
     def reset_game(self):
+        """creates a fresh deck and resets the dealer to a random player"""
         self.deck = self.create_deck()
         self.dealer = random.randint(0, self.n_players - 1)
 
-    def play(self, rounds = [4]):
-        """outer loop for the game, loops over play_round()
+    def play(self, rounds = [4], human = False):
+        """outer loop for the game. deals hands and runs the bidding and playing phase for each round.
+        plays through all the rounds and then returns total scores for each player
+
         
         args:
-            - n_players: integer number of players
-            - dealer: index of dealer (counting from 0)
-            - bid_policies: list of bidding policy functions
-            - play_policies: list of playing policy functions
-            - rounds: a list of rounds with cards dealt per round, e.g.
-                        [6, 7] would play a round with 6 cards dealt per hand, then a round with 7 cards 
-                        
+        - rounds: a list of rounds with cards dealt per round, e.g.
+                    [6, 7] would play a round with 6 cards dealt per hand, then a round with 7 cards 
+        - human (optional): a bool for whether you want to play (and thus have the game printed in your terminal)
+
+        returns:
+        - scores: a list of total scores for each player, in order of game.players
         """
 
         self.reset_game()
 
         results = []
 
-        # loop to call play_round()
+        # loop through each round
         for num_cards in rounds:
-            bids, trump = self.get_bids(num_cards)
-            result = self.play_phase(num_cards, bids, trump)
+            # deal hands and get bids
+            bids, trump = self.get_bids(num_cards, human = human)
+            # playing phase
+            result = self.play_phase(num_cards, bids, trump, human = human)
+
             results.append(result)
-            # after the round is done
+
+            # after the round is done, increment the dealer for the next round
             self.dealer = (1 + self.dealer) % self.n_players
 
+        # aggregate scores across rounds for each player
         scores = []
         for i in range(self.n_players):
             score = 0    
@@ -89,12 +99,16 @@ class Game:
 
         return scores
 
-    def get_bids(self, num_cards):
+    def get_bids(self, num_cards, human = False):
         """deal hands to each player and ask them for bids
+
+        args:
+        - num_cards: number of cards in a hand
+        - human (optional): set this to True if you want to play Oh Hell and have it printed in the terminal
         
         returns:
         - bids: dict {players in order of bid: bid}
-        - trump
+        - trump: trump Card object drawn
         """
 
         # for each player
@@ -119,9 +133,23 @@ class Game:
         for player in bidding_order:
             bids[player] = player.bid(self, trump, bids)
 
+        if human:
+            print("The complete set of bids are ", bids.values())
+            print("\n")
+
         return (bids, trump)
 
-    def play_phase(self, num_cards, bids, trump):
+    def play_phase(self, num_cards, bids, trump, human = False):
+        """plays out the round given bids and policies. returns scores for each player for that round
+        
+        args:
+        - num_cards: number of tricks for this round
+        - bids: a dictionary of {player: bid}
+        - trump: a Card object of the trump card
+        - human (optional): set this to True if you want to play Oh Hell and print it in the terminal
+        
+        returns:
+        - player_scores: a list of each player's scoers, in order of game.players"""
 
         bidding_order = list(bids.keys())
 
@@ -148,9 +176,13 @@ class Game:
             winner_idx = self.players.index(winner) # this is the index of the winner in [player1, p2, p3]
             playing_indices = [(k + winner_idx) % self.n_players for k in range(self.n_players)] 
             playing_order = [self.players[player_idx] for player_idx in playing_indices]
-            
-        # score based on tricks taken and bids
 
+            if human:
+                print("This round, the following cards were played: ", played_cards)
+                print("The player who played " + str(played_cards[winning_card]) + " won this trick.")
+                print("\n")
+
+        # score based on tricks taken and bids
         player_scores = [0] * self.n_players
         
         # score the number of tricks
@@ -161,9 +193,14 @@ class Game:
                      else player_tricks[player])
             player_scores[i] = score
 
+        if human:
+            print("The scores this round were ", player_scores)
+            print("\n")
+
         return player_scores
 
     def trick_winner(self, played_cards: list, trump: Card):
+        """given a list of played cards and the trump card, returns the index of the winning card"""
         # highest  trump
         trumps = [c for c in played_cards if c.same_suit(trump)]
 

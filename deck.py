@@ -1,6 +1,3 @@
-# =========== ACTUAL VERSION OF THE DECK OBJECTS FOR OH HELL ===========
-
-
 import itertools as it
 import random
 
