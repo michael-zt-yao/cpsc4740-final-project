@@ -13,11 +13,31 @@ if __name__ == "__main__":
         if sys.argv[1] == "--time":
             time_limit = int(sys.argv[2])
     else:
-        raise RuntimeError("USAGE: ./TestOhHell --time 10") # for 10s 
+        time_limit = 30
+        # raise RuntimeError("USAGE: ./TestOhHell --time 10") # for 10s we can change this too if we want
+
+
+    print("The game we are creating an agent for is 'Oh Hell' which is a trick taking card game. \n" \
+    "There are two phases, a bidding phase and then after each player has bid, a playing phase. \n" \
+    "At the end of the game, the player with the most points is the winner, with one point being rewarded for taking a trick, and 10 points being rewarded for taking the same number of tricks as you bid. \n" \
+    "The game is played over multiple rounds, with each round having a different number of cards in each players hand. \n")
+
+    print("Our reseach question is: Given a fixed playing policy, how well can a flat ucb bidding agent do against a baseline heuristic-based agent?\n")
+
+    # change this according to how we are actually doing it
+    print("Our code simulates a game of Oh Hell with 4 different players. \n" \
+    "The first two players use our flat UCB algorythm for bidding and our logical playing heurstic for the playing phase; \n" \
+    "the third player uses the logical bidding heuristic, and the logical playing heursitc; \n" \
+    "and the fourth player uses a random bidding and playing heuristic. \n" \
+    "Our UCB policy uses flat UCB and simulates as much play as it can in 0.001 of a second, and when the time is up it calculates the expected value of each bid, and then takes the argmax of them. \n" \
+    "Our logical bidding and playing policies simulate how a human player would make decisions, and the random policies picks an action uniformly at random. \n")
+    
+
+    print("This test script runs 30 seconds of sinulated games by default. To run for more or less time, provide the arguments of '--time [seconds]' when running the test script. Here are our results after 30 seconds of simulated play:")
 
 
     n_players = 3
-    players = [Player(flat_ucb_bid, logical_play), Player(flat_ucb_bid, logical_play), Player(flat_ucb_bid, logical_play)]
+    players = [Player(flat_ucb_bid, logical_play), Player(flat_ucb_bid, logical_play), Player(logical_bid, logical_play), Player(random_bid, random_play)]
 
     game = Game(players)
 
