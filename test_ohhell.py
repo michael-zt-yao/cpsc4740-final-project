@@ -113,7 +113,7 @@ if __name__ == "__main__":
         time_limit = 30
         # raise RuntimeError("USAGE: ./TestOhHell --time 10") # for 10s we can change this too if we want
 
-
+    print("GROUP MEMBERS: Callum Legendre and Michael Yao \n")
     print("The game we are creating an agent for is 'Oh Hell' which is a trick taking card game. \n" \
     "There are two phases, a bidding phase and then after each player has bid, a playing phase. \n" \
     "At the end of the game, the player with the most points is the winner, with one point being rewarded for taking a trick, and 10 points being rewarded for taking the same number of tricks as you bid. \n" \
@@ -143,7 +143,7 @@ if __name__ == "__main__":
 
     game = Game(players)
 
-    # traditionally Oh Hell is played with [10, 9, ... , 2, 1, 2, ..., 9, 10] cards dealt each round
+    # traditionally Oh Hell is played with [10, 9, ... , 2, 1, 1, 2, ..., 9, 10] cards dealt each round
     rounds = [7, 6, 5, 6, 7] # a shortened version
     if human:
         rounds = [3, 5] # an even shorter version for human play
